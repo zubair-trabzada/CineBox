@@ -4,17 +4,39 @@
 
 CineBox is a small, local C++17 renderer for planning shots. Ask Codex to build a scene, change one camera, or move a reveal by 12 frames. The editable film stays on your computer. You can also write C++ and run the same commands yourself.
 
-## Download CineBox
+## Quick Start
 
-**One command with Git**
+### One-Command Install (macOS/Linux)
 
-Paste this line into Terminal or PowerShell. It creates a `CineBox` folder in your current directory.
+Open Terminal where you want the CineBox folder and paste this command.
 
-```sh
-git clone https://github.com/zubair-trabzada/CineBox.git
+```bash
+curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/CineBox/main/install.sh | bash
 ```
 
-**[Download the ZIP instead](https://github.com/zubair-trabzada/CineBox/archive/refs/heads/main.zip)** and extract the whole folder. No Git required.
+The [installer](install.sh) downloads CineBox and both films into a new `CineBox` folder. It builds the default film if you have a C++17 compiler. It leaves existing folders and system packages alone.
+
+**[Download CineBox as a ZIP](https://github.com/zubair-trabzada/CineBox/archive/refs/heads/main.zip)** if you prefer to skip the terminal. Extract the folder and open **START-HERE.html**. No Git or compiler is needed to watch the demos.
+
+### Manual Install
+
+If you have Git, clone the project and run the installer locally.
+
+```bash
+git clone https://github.com/zubair-trabzada/CineBox.git
+cd CineBox
+./install.sh
+```
+
+### Windows (Git Bash)
+
+Open **Git Bash** from [Git for Windows](https://gitforwindows.org/) and paste the command below. The same installer detects Windows and uses the Windows launcher.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/CineBox/main/install.sh | bash
+```
+
+The manual install commands above also work in Git Bash. If you use PowerShell or Command Prompt, choose the [ZIP download](https://github.com/zubair-trabzada/CineBox/archive/refs/heads/main.zip) instead.
 
 ## Try your first shot
 
@@ -23,7 +45,7 @@ git clone https://github.com/zubair-trabzada/CineBox.git
 
 > Run CineBox in preview mode. Show me The Reply, then render shot 6 again at 50 mm so I can compare it with the original 24 mm shot. Ask before installing anything.
 
-The first render compiles the film. See [Setup](#setup) for the tools your system needs. New videos appear in **renders/**. The viewer always plays the bundled examples. Open your new MP4 directly to see your changes.
+CineBox compiles each film as needed. See [Setup](#setup) for the tools your system needs. New videos appear in **renders/**. The viewer always plays the bundled examples. Open your new MP4 directly to see your changes.
 
 [![The lighthouse keeper watches a whale surface above a sea of clouds](docs/the_reply.jpg)](examples/the_reply.mp4)
 
@@ -45,7 +67,7 @@ All three examples are silent 1920 × 1080 H.264 MP4s at 24 fps. Their simple sh
 
 ## Setup
 
-You only need development tools when rendering or changing films. These launchers never install packages.
+You only need development tools to render films. The installer checks your build tools and tells you what to do if any are missing. You can use the offline viewer right away.
 
 | System | What to have ready | Run a small preview |
 | --- | --- | --- |
