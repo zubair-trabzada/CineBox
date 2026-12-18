@@ -1,0 +1,6 @@
+* text=auto
+cinebox text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.mp4 binary
+*.jpg binary

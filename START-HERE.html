@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineBox · Shot viewer</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--paper:#f6f5f1;--dim:#a5a8ad;--accent:#ffbc39;--line:#303338;--panel:#191b1e}
+body{margin:0;background:#101113;color:var(--paper);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer}button{border:0;background:none;padding:0}a{text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:hover,a:hover{filter:brightness(1.14)}button:active{transform:translateY(1px)}
+header,.row,.switch,.brand,.actions,.shot,.line{display:flex;align-items:center}
+header,.row,.line{justify-content:space-between;gap:16px}
+header{padding:21px 0;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:-1.1px;font-size:24px;gap:10px}
+.brand svg{color:var(--accent)}.brand span,.minor,.index,.time,.stats,.utility{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}
+.brand span{color:var(--dim);margin-left:10px;letter-spacing:1.2px;border-left:1px solid #424448;padding-left:18px;text-transform:uppercase}
+.wrap{max-width:1470px;width:92%;margin:auto}
+.switch{gap:3px;background:#222427;padding:4px;border-radius:9px}
+.switch button{font-weight:600;font-size:14px;line-height:32px;padding:0 18px;white-space:nowrap;color:#b3b6bb;border-radius:6px}
+.switch [aria-pressed=true]{background:#414349;color:white;box-shadow:0 1px 4px #0004}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,26vw,354px);gap:clamp(22px,3vw,48px);padding:28px 0 16px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,2vw,34px);letter-spacing:-1px;line-height:1.2}h2{font-size:17px;letter-spacing:-.3px}
+.minor,.stats,.time,.index,.utility{color:var(--dim);font-variant-numeric:tabular-nums}
+.stats{margin-top:6px;letter-spacing:.1px}.utility{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#ddd}
+.screen{margin:18px 0 0;border-radius:11px;background:#050608;overflow:hidden;position:relative}
+video{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;background:#090b10}
+.actionbar{display:flex;justify-content:space-between;align-items:center;min-height:55px;gap:12px}
+.actions{gap:16px}.actions button{display:flex;align-items:center;gap:6px;color:#ddd;font-size:13px;font-weight:550;white-space:nowrap}
+#compare{font-size:13px;font-weight:650;color:var(--accent)}
+#frame{color:var(--paper)}
+svg{flex-shrink:0;display:block}
+.prompt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px 20px}
+.prompt .minor{color:var(--accent);font-weight:650;letter-spacing:1.15px;text-transform:uppercase}
+#idea{font-size:15px;line-height:1.55;margin:13px 0;color:#eeefef;max-width:82ch}
+#copy{display:flex;align-items:center;justify-content:center;background:var(--accent);color:#211a0c;font-size:13px;font-weight:700;gap:7px;padding:9px 15px;border-radius:7px;white-space:nowrap}
+.hint{font-size:13px;color:var(--dim);max-width:48ch}.row.tight{gap:10px}
+#editMode{padding:0 4px;color:#c3c5c9;background:none;border:none;font:inherit;font-weight:550;text-align:right;font-size:13px}
+#editMode option{background:#15161a;color:var(--paper)}
+.line{height:46px;padding:0 4px 3px;margin-bottom:11px}
+.shot{width:100%;gap:12px;text-align:left;padding:8px 10px;border-radius:9px;margin-bottom:2px;border:1px solid transparent}
+.shot:hover{background:#222429}.shot[aria-current=true]{background:#2d271b;border-color:#826124}.shot[aria-current=true] .index,.shot[aria-current=true] strong{color:var(--accent)}
+.shot .index{font-size:11px}.shot img{width:clamp(64px,5.9vw,85px);border-radius:5px;aspect-ratio:16/9;object-fit:cover}
+.shot strong{display:block;font-size:14px;line-height:1.25;font-weight:620;margin-bottom:4px}.shot .minor{font-size:11px;display:block;color:#b3b6bb}
+footer{border-top:1px solid var(--line);padding:20px 0 32px;font-size:13px;color:var(--dim)}
+footer a{color:var(--paper)}[hidden]{display:none!important}
+@media(max-width:970px){
+ .wrap{width:93%}main{grid-template-columns:minmax(0,1fr) 242px;gap:18px}.shot{padding:7px 5px;gap:8px}.shot img{width:58px}.shot strong{font-size:13px}
+ .actions{gap:9px}.brand span{display:none}.tight{flex-wrap:wrap}
+}
+@media(max-width:790px){
+ main{grid-template-columns:1fr;padding-top:18px}.wrap{max-width:680px}.brand{font-size:20px;gap:6px}.brand svg{width:25px}
+ .switch button{font-size:13px;padding:0 11px}.shot{gap:10px;padding:8px}.shot img{width:76px}.shot strong{font-size:15px}
+ .line{margin:0}.prompt{padding:16px}.hint{width:100%}#copy{width:100%}header{padding:15px 0}.utility{font-size:11px}
+ #frame{display:none}.time{font-size:11px}.actionbar{min-height:50px}footer{flex-wrap:wrap}
+}
+@media(max-width:440px){.stats{font-size:10px}#compare{font-size:11px}.switch button{padding:0 9px}.actions button{font-size:12px}.time{display:none}}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 1 30 9 16 17 2 9Z"/><path d="M2 12l12.5 7v12L2 24zm28 0-12.5 7v12L30 24Z"/><path d="M6 18v6l5-1Z" fill="#17191c"/></svg>CineBox <span>Shot viewer</span></div>
+<div class="switch" aria-label="Choose a film"><button id="reply" aria-pressed="true">The Reply</button><button id="air" aria-pressed="false">Air Run</button></div>
+</header>
+<main><section>
+<div class="row"><div><h1 id="title">The Reply</h1><div class="stats" id="stats"></div></div>
+<a class="utility" id="download" download><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 1v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Save MP4</a></div>
+<div class="screen"><video controls playsinline muted preload="metadata" id="video" aria-label="Silent C++ preview"></video></div>
+<div class="actionbar"><div class="actions"><button id="back" aria-label="Previous frame"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h2v12H2zm3 6 9-6v12z"/></svg></button>
+<button id="next" aria-label="Next frame"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M12 2h2v12h-2zM11 8 2 2v12z"/></svg></button><span id="frame" class="time"></span><span id="lens" class="time"></span></div>
+<button id="compare">See shot 6 at 50 mm ↗</button></div>
+<section class="prompt">
+<div class="row"><div class="minor">Try it in Codex</div>
+<select aria-label="Prompt type" id="editMode"><option value="remix">Edit this shot</option><option value="new">Create a new film</option><option value="start" selected>Run the demo</option></select></div>
+<p id="idea"></p>
+<div class="row tight"><p class="hint">Open the extracted CineBox folder in Codex, then paste this prompt.</p>
+<button id="copy"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="11" height="12" rx="2"/><path d="M3 14V4a2 2 0 0 1 2-2h8"/></svg><span id="label" aria-live="polite">Copy prompt</span></button></div>
+</section>
+</section>
+<aside><div class="line"><h2>Shot list</h2><span class="minor" id="count"></span></div><div id="shots"></div></aside></main>
+<footer class="row"><span>Rendered locally in C++ &nbsp;·&nbsp; Silent previews &nbsp;·&nbsp; No account required</span><a href="README.md">Setup guide ↗</a></footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const video=$('video'), fps=24;
+const movies=[
+ {id:'the_reply',title:'The Reply',duration:25,shots:[
+ [0,24,'The outpost','Push closer to the lighthouse and start lower in the clouds.'],
+ [2,35,'Footsteps','Move the tracking camera down near the boots. Keep both feet in frame.'],
+ [5,85,'The lever','Show more of the brass base by pulling the camera back slightly.'],
+ [7,50,'Two short, one long','Double the camera orbit and preserve the timing of all three flashes.'],
+ [10,85,'Waiting','Slowly push in toward the keeper’s eyes. Keep the whale hidden.'],
+ [12,24,'The breach','Compare the same whale reveal at 24 mm and 50 mm. Keep the camera path and timing identical.'],
+ [16,50,'The reply','Track closer to the whale but keep the eye and the three glowing markings visible.'],
+ [19,85,'Recognition','Hold the keeper’s expression a little longer before he smiles.'],
+ [21,18,'Old friends','Increase the pullback distance to 105 metres. Keep the lighthouse and whale in frame.']]},
+ {id:'air_run',title:'Air Run',duration:8,shots:[
+ [0,26,'On the tail','Follow the aircraft from just above its tail with a wider 20 mm lens.'],
+ [3,42,'Through the gate','Put the camera on the opposite side of the ring and track the plane as it passes.'],
+ [5,25,'Bank away','Finish with a high overhead view looking down at the plane and the rings.']]}
+];
+let movie,active=-1,alt=false,offset=0,pending=null,timer,stopAt=null;
+const pad=n=>String(n).padStart(2,'0');
+function promptText(){
+ const [,,name,change]=movie.shots[active];
+ const mode=$('editMode').value;
+ $('idea').textContent=mode==='start'?'Run the CineBox '+movie.id+' demo in preview mode. Check the result and show me the MP4. Ask before installing anything.':
+ mode==='new'?'Use CineBox to create an original 10-second film in a new folder. A bright orange glider dives through a stone arch above a river and climbs into the sunset. Use three shots at 24 fps. Render a preview, inspect each cut, then export the finished 1080p MP4. Keep the sample films untouched.':
+ 'Use CineBox to make a variation of '+movie.title+' in a new folder. Edit only shot '+(active+1)+' (“'+name+'”). '+change+' Keep the original length. Render just that shot and show me the result.';
+ $('label').textContent='Copy prompt';
+}
+function sync(){
+ if(stopAt!==null && pending===null && video.currentTime>=stopAt){
+  const end=stopAt;stopAt=null;video.pause();video.currentTime=end-.9/fps;
+ }
+ const frame=Math.max(0,Math.min((alt?384:movie.duration*fps)-1,Math.floor(((pending??video.currentTime)+offset)*fps+.0001)));
+ let i=0;while(i+1<movie.shots.length&&movie.shots[i+1][0]*fps<=frame)i++;
+ $('frame').textContent='F '+String(frame).padStart(3,'0');
+ $('lens').textContent=(alt?50:movie.shots[i][1])+' mm';
+ if(i===active)return;
+ active=i;
+ Array.from($('shots').children).forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+ promptText();
+}
+function load(variant,start=0,play=false){
+ alt=variant;offset=alt?12:0;
+ const src='examples/'+(alt?'breach_50mm':movie.id)+'.mp4';
+ video.pause();pending=start;
+ video.poster=alt?'':'docs/'+movie.id+'.jpg';
+ video.onloadedmetadata=()=>{if(pending!==null&&pending>0)video.currentTime=pending;pending=null;sync();if(play)video.play().catch(()=>{});};
+ video.src=src;$('download').href=src;
+ $('title').textContent=alt?'The breach · 50 mm':movie.title;
+ $('stats').textContent=(alt?4:movie.duration)+' sec  /  24 fps  /  1920 × 1080';
+ $('compare').hidden=movie!==movies[0];
+ $('compare').textContent=alt?'Back to 24 mm ↩':'See shot 6 at 50 mm ↗';
+ active=-1;sync();
+}
+function select(n){
+ movie=movies[n];stopAt=null;$('shots').replaceChildren();
+ $('reply').setAttribute('aria-pressed',String(n===0));$('air').setAttribute('aria-pressed',String(n===1));
+ $('count').textContent=movie.shots.length+' shots';
+ movie.shots.forEach(([start,lens,name],i)=>{
+  const b=document.createElement('button');b.className='shot';
+  b.innerHTML='<span class="index">'+pad(i+1)+'</span><img alt="" src="docs/'+movie.id+'-'+(i+1)+'.jpg"><span><strong>'+name+'</strong><span class="minor">00:'+pad(start)+' &nbsp;·&nbsp; '+lens+' mm</span></span>';
+  b.onclick=()=>{stopAt=movie.shots[i+1]?.[0]??null;$('editMode').value='remix';promptText();if(alt){load(false,start,true);return;}if(pending!==null)pending=start;else video.currentTime=start;video.play().catch(()=>{});sync();};
+  $('shots').appendChild(b);
+ });
+ load(false);
+}
+$('reply').onclick=()=>select(0);$('air').onclick=()=>select(1);
+$('compare').onclick=()=>{
+ stopAt=null;$('editMode').value='remix';
+ const current=pending??video.currentTime;
+ if(alt)load(false,12+Math.min(current,95/24),!video.paused);
+ else load(true,active===5?current-12:0,active!==5||!video.paused);
+};
+function step(n){
+ stopAt=null;video.pause();const count=(alt?4:movie.duration)*fps;
+ const at=Math.floor((pending??video.currentTime)*fps+.0001);
+ const value=(Math.max(0,Math.min(count-1,at+n))+.1)/fps;
+ if(pending!==null)pending=value;else video.currentTime=value;sync();
+}
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('editMode').onchange=promptText;
+video.addEventListener('seeking',()=>{if(stopAt!==null&&video.currentTime>stopAt+.15)stopAt=null;});
+video.ontimeupdate=sync;video.onseeked=sync;
+function tick(){if(!video.paused){sync();requestAnimationFrame(tick);}}
+video.onplay=tick;
+$('copy').onclick=async()=>{
+ const text=$('idea').textContent;video.pause();
+ try{await navigator.clipboard.writeText(text);$('label').textContent='Copied';}
+ catch(e){
+  const selection=window.getSelection();selection.selectAllChildren($('idea'));
+  $('label').textContent=document.execCommand('copy')?'Copied':'Select and copy';
+ }
+ clearTimeout(timer);timer=setTimeout(()=>$('label').textContent='Copy prompt',2200);
+};
+select(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+#!/bin/sh
+# Run with "sh cinebox" even if your ZIP extractor stripped the executable bit.
+set -eu
+cd "$(dirname "$0")"
+film=the_reply
+case "${1:-}" in
+  --films) for src in films/*/film.cpp; do basename "$(dirname "$src")"; done; exit 0 ;;
+  -*|'') ;;
+  *) film=$1; shift ;;
+esac
+case "$film" in *[!a-zA-Z0-9_-]*) echo "Invalid film name." >&2; exit 2;; esac
+source="films/$film/film.cpp"
+if [ ! -f "$source" ]; then echo "Unknown film '$film'. Run: sh cinebox --films" >&2; exit 2; fi
+mkdir -p .build
+compiler=${CXX:-c++}
+if ! command -v "$compiler" >/dev/null 2>&1; then
+  echo "CineBox needs a C++17 compiler. See README.md → Setup." >&2; exit 1
+fi
+backend=ffmpeg
+if [ "$(uname)" = Darwin ] && [ "${CINEBOX_ENCODER:-native}" != ffmpeg ]; then
+  backend=mac
+  if ! xcode-select -p >/dev/null 2>&1; then echo "Install Apple’s command line tools with xcode-select --install, then rerun." >&2; exit 1; fi
+fi
+bin=".build/$film-$backend"
+for file in "$source" src/*.hpp src/*.cpp src/*.mm "films/$film"/*.hpp cinebox; do
+  if [ ! -x "$bin" ] || [ "$file" -nt "$bin" ]; then
+    echo "Building $film…"
+    if [ "$backend" = mac ]; then
+      "$compiler" -O3 -std=c++17 -pthread -Isrc src/main.cpp "$source" src/mac.mm -fobjc-arc -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework Foundation -o "$bin"
+    else
+      "$compiler" -O3 -std=c++17 -pthread -Isrc src/main.cpp "$source" src/ffmpeg.cpp -o "$bin"
+    fi
+    break
+  fi
+done
+# Some restricted shells cannot use the system video encoder. A local copy
+# of FFmpeg (including imageio-ffmpeg, if present) can serve as a fallback.
+if [ "$backend" = mac ]; then
+  status=0
+  "$bin" "$@" || status=$?
+  if [ "$status" -ne 3 ]; then exit "$status"; fi
+  echo "Trying FFmpeg instead of the system encoder…" >&2
+  export CINEBOX_ENCODER=ffmpeg
+  exec sh ./cinebox "$film" "$@"
+fi
+if ! command -v ffmpeg >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+  encoder=$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())' 2>/dev/null || true)
+  if [ -x "$encoder" ]; then
+    mkdir -p .build/tools
+    ln -sf "$encoder" .build/tools/ffmpeg
+    export PATH="$PWD/.build/tools:$PATH"
+  fi
+fi
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  case " $* " in *" --frame "*|*" --help "*|*" --list "*|*" -h "*) ;;
+  *) echo "MP4 needs FFmpeg on PATH. See README.md → Setup. You can still use --frame 48." >&2; exit 1;; esac
+fi
+exec "$bin" "$@"
