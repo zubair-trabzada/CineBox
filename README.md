@@ -4,17 +4,28 @@
 
 CineBox is a small, local C++17 renderer for planning shots. Ask Codex to build a scene, change one camera, or move a reveal by 12 frames. The editable film stays on your computer. You can also write C++ and run the same commands yourself.
 
-[![The lighthouse keeper watches a whale surface above a sea of clouds](docs/the_reply.jpg)](examples/the_reply.mp4)
+## Download CineBox
 
-## Start in one minute
+**One command with Git**
 
-1. **[Download CineBox as a ZIP](https://github.com/zubair-trabzada/CineBox/archive/refs/heads/main.zip)** and extract the whole folder.
-2. Double-click **START-HERE.html** in the extracted folder. Choose a film, pick a shot, or switch the whale reveal between 24 mm and 50 mm. Watching the examples needs only a browser that plays H.264 video.
-3. Open the same folder in Codex. Copy a prompt from the viewer, or paste this one.
+Paste this line into Terminal or PowerShell. It creates a `CineBox` folder in your current directory.
+
+```sh
+git clone https://github.com/zubair-trabzada/CineBox.git
+```
+
+**[Download the ZIP instead](https://github.com/zubair-trabzada/CineBox/archive/refs/heads/main.zip)** and extract the whole folder. No Git required.
+
+## Try your first shot
+
+1. Double-click **START-HERE.html** inside the downloaded folder. Choose a film, pick a shot, or switch the whale reveal between 24 mm and 50 mm. Watching the examples needs only a browser that plays H.264 video.
+2. Open the same folder in Codex. Copy a prompt from the viewer, or paste this one.
 
 > Run CineBox in preview mode. Show me The Reply, then render shot 6 again at 50 mm so I can compare it with the original 24 mm shot. Ask before installing anything.
 
-The first render compiles the film. New videos appear in **renders/**. The viewer always plays the bundled examples. Open your new MP4 directly to see your changes.
+The first render compiles the film. See [Setup](#setup) for the tools your system needs. New videos appear in **renders/**. The viewer always plays the bundled examples. Open your new MP4 directly to see your changes.
+
+[![The lighthouse keeper watches a whale surface above a sea of clouds](docs/the_reply.jpg)](examples/the_reply.mp4)
 
 ## Make your own film
 
@@ -42,7 +53,7 @@ You only need development tools when rendering or changing films. These launcher
 | Windows 10/11 | Either Visual Studio Build Tools with **Desktop development with C++** or a recent MinGW-w64 g++. Add FFmpeg with libx264 to PATH. Reopen PowerShell after setup. | `.\cinebox.cmd air_run --preview` |
 | Linux | A C++17 compiler with filesystem support and FFmpeg with libx264. On Ubuntu or Debian, `sudo apt install g++ ffmpeg` supplies both. | `sh cinebox air_run --preview` |
 
-Run commands from the extracted folder. On Windows, replace `sh cinebox` in the examples below with `.\cinebox.cmd`. If you use WSL, follow the Linux instructions.
+Run commands from the project folder. On Windows, replace `sh cinebox` in the examples below with `.\cinebox.cmd`. If you use WSL, follow the Linux instructions.
 
 ## Direct from the command line
 
